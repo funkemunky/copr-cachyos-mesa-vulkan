@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Track CachyOS cachyos-v3 Mesa Vulkan driver packages and checksums."""
+"""Track CachyOS cachyos-v3 Mesa packages (GL/EGL/GBM/DRI/VA/OpenCL/Vulkan) and checksums."""
 import io
 import os
 from pathlib import Path
@@ -12,7 +12,7 @@ import urllib.request
 REPO = "https://mirror.cachyos.org/repo/x86_64_v3/cachyos-v3"
 DB_URL = f"{REPO}/cachyos-v3.db"
 ROOT = Path(__file__).resolve().parent.parent
-SPEC = ROOT / "mesa-vulkan-drivers-cachyos.spec"
+SPEC = ROOT / "mesa-cachyos.spec"
 SUMS = ROOT / "SHA256SUMS"
 DRIVERS = (
     "asahi",
@@ -27,8 +27,18 @@ DRIVERS = (
     "swrast",
     "virtio",
 )
-PKGS64 = ("mesa", "vulkan-mesa-implicit-layers", *(f"vulkan-{d}" for d in DRIVERS))
-PKGS32 = ("lib32-vulkan-mesa-implicit-layers", *(f"lib32-vulkan-{d}" for d in DRIVERS))
+PKGS64 = (
+    "mesa",
+    "opencl-mesa",
+    "vulkan-mesa-implicit-layers",
+    *(f"vulkan-{d}" for d in DRIVERS),
+)
+PKGS32 = (
+    "lib32-mesa",
+    "lib32-opencl-mesa",
+    "lib32-vulkan-mesa-implicit-layers",
+    *(f"lib32-vulkan-{d}" for d in DRIVERS),
+)
 SUFFIX = "x86_64_v3.pkg.tar.zst"
 FIELDS = (
     "cachyos_epoch",

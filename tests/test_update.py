@@ -17,7 +17,7 @@ BASE_SPEC = """# Header
 %global cachyos_release 1
 %global lib32_release 1
 %global spec_release 2
-Name: mesa-vulkan-drivers-cachyos
+Name: mesa-cachyos
 """
 
 
@@ -88,7 +88,7 @@ class UpdateTests(unittest.TestCase):
         self.assertIn("%global spec_release 1\n", new_spec)
         self.assertNotEqual(new_sums, old_sums)
         self.assertIn("vulkan-intel-3:26.4.0-1-x86_64_v3.pkg.tar.zst\n", new_sums)
-        self.assertEqual(len(new_sums.splitlines()), 25)
+        self.assertEqual(len(new_sums.splitlines()), 28)
 
     def test_lib32_lagging_waits_without_change(self):
         sums = self.initial_sums()
@@ -141,7 +141,7 @@ class UpdateTests(unittest.TestCase):
         new_spec, new_sums, changed, _ = update.plan(BASE_SPEC, "", db)
         self.assertTrue(changed)
         self.assertEqual(new_spec, BASE_SPEC)
-        self.assertEqual(len(new_sums.splitlines()), 25)
+        self.assertEqual(len(new_sums.splitlines()), 28)
 
     def test_missing_package_raises(self):
         db = self.make_parsed(omit=("vulkan-intel",))

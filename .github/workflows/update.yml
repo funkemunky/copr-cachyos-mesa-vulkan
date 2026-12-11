@@ -30,8 +30,8 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add mesa-vulkan-drivers-cachyos.spec SHA256SUMS
-          git commit -m 'Update CachyOS Mesa Vulkan drivers'
+          git add mesa-cachyos.spec SHA256SUMS
+          git commit -m 'Update CachyOS Mesa'
           git push
       - name: Submit COPR build
         if: steps.update.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
@@ -43,4 +43,4 @@ jobs:
           mkdir -p "$HOME/.config"
           printf '%s\n' "$COPR_CONFIG" > "$HOME/.config/copr"
           chmod 600 "$HOME/.config/copr"
-          "$HOME/.local/bin/copr-cli" build-package "$COPR_PROJECT" --name mesa-vulkan-drivers-cachyos --nowait
+          "$HOME/.local/bin/copr-cli" build-package "$COPR_PROJECT" --name mesa-cachyos --nowait
