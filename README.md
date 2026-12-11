@@ -12,7 +12,7 @@ Repackage the prebuilt **x86-64-v3** Mesa runtime stack from CachyOS's `cachyos-
 | `mesa-libEGL-cachyos` | `mesa-libEGL` | `libEGL_mesa.so.0*` and `/usr/share/glvnd/egl_vendor.d/50_mesa.json` |
 | `mesa-libgbm-cachyos` | `mesa-libgbm` (`libgbm`) | `libgbm.so.1*` |
 | `mesa-libOpenCL-cachyos` | `mesa-libOpenCL` | `libRusticlOpenCL.so.1*`, `/etc/OpenCL/vendors/rusticl.icd`, `/usr/share/clc` symlinks |
-| `mesa-vulkan-drivers-cachyos` | `mesa-vulkan-drivers`, `mesa-vulkan-drivers-freeworld` | `asahi`, `broadcom`, `dzn`, `freedreno`, `intel`, `intel_hasvk`, `lavapipe` (`swrast`), `nouveau`, `panfrost`, `powervr`, `radeon`, `virtio`, `VK_LAYER_MESA_device_select`, Vulkan `drirc.d` defaults (`01-radv-performance.conf`) |
+| `mesa-vulkan-drivers-cachyos` | `mesa-vulkan-drivers`, `mesa-vulkan-drivers-freeworld` | `asahi`, `broadcom`, `dzn`, `freedreno`, `intel`, `intel_hasvk`, `lavapipe` (`swrast`), `nouveau`, `panfrost`, `powervr`, `radeon`, `virtio`, `VK_LAYER_MESA_device_select`, `VK_LAYER_cachyos_anv_external_noccs`, Vulkan `drirc.d` defaults (`01-radv-performance.conf`) |
 
 ## Caveats
 
@@ -29,6 +29,7 @@ Repackage the prebuilt **x86-64-v3** Mesa runtime stack from CachyOS's `cachyos-
 - **Checksum verification (no PGP):** Detached `.sig` signatures are not verified by the spec, but all 28 downloaded `.pkg.tar.zst` archives are verified with `sha256sum --strict --check` against `SHA256SUMS` recorded from the HTTPS `cachyos-v3.db` repository database.
 - **Rolling mirror:** `mirror.cachyos.org` only retains the latest package versions, so rebuilding an older Git commit in COPR will fail once CachyOS replaces those files.
 - **No `VK_LAYER_MESA_anti_lag`:** CachyOS does not ship the anti-lag implicit layer.
+- **Intel Xe2/Xe3 external DMA-BUF workaround:** `mesa-vulkan-drivers-cachyos` ships a lightweight implicit Vulkan layer (`VK_LAYER_cachyos_anv_external_noccs`) that excludes compressed Flat-CCS memory types for external/DMA-BUF `VkBuffer` allocations on affected Intel Xe2/Xe3 ANV builds (fixing garbled green/striped video in Discord/VA-API `prime2` pipelines while preserving CCS buffer compression for games). It auto-disables on non-Intel GPUs, pre-Xe2 Intel GPUs, or once upstream Mesa fixes `anv_buffer.c`, and can be disabled manually with `DISABLE_CACHYOS_ANV_EXTERNAL_NOCCS=1`.
 - **CachyOS RADV defaults:** `01-radv-performance.conf` from CachyOS's `vulkan-radeon` package is installed in `/usr/share/drirc.d/`.
 - **Synchronized 64-bit / lib32 updates:** If CachyOS updates 64-bit packages before `lib32-*` catches up to the same epoch and version, `scripts/update.py` waits and makes no commit until both match.
 
@@ -105,7 +106,7 @@ Download all sources referenced by the spec and build `x86_64`, `i686`, and SRPM
 
 ```sh
 mkdir -p build/SOURCES
-cp SHA256SUMS build/SOURCES/
+cp SHA256SUMS anv_external_noccs.c VkLayer_cachyos_anv_external_noccs.json build/SOURCES/
 (
   cd build/SOURCES
   rpmspec -P ../../mesa-cachyos.spec \

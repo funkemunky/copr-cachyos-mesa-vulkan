@@ -1,0 +1,17 @@
+{
+  "file_format_version": "1.0.0",
+  "layer": {
+    "name": "VK_LAYER_cachyos_anv_external_noccs",
+    "type": "GLOBAL",
+    "library_path": "libVkLayer_cachyos_anv_external_noccs.so",
+    "api_version": "1.4.303",
+    "implementation_version": "1",
+    "description": "Workaround for Mesa 26.3 Intel ANV Xe2/Xe3 compressed PAT on external DMA-BUF buffers",
+    "functions": {
+      "vkNegotiateLoaderLayerInterfaceVersion": "vkNegotiateLoaderLayerInterfaceVersion"
+    },
+    "disable_environment": {
+      "DISABLE_CACHYOS_ANV_EXTERNAL_NOCCS": "1"
+    }
+  }
+}

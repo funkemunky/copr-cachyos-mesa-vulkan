@@ -4,7 +4,7 @@
 %global cachyos_version 26.3.2
 %global cachyos_release 1
 %global lib32_release 1
-%global spec_release 2
+%global spec_release 3
 
 %global cachyos_repo https://mirror.cachyos.org/repo/x86_64_v3/cachyos-v3
 %global evr64 %{cachyos_epoch}:%{cachyos_version}-%{cachyos_release}
@@ -64,12 +64,16 @@ Source40:       %{cachyos_repo}/lib32-vulkan-swrast-%{evr32}-%{pkgsfx}
 Source41:       %{cachyos_repo}/lib32-vulkan-virtio-%{evr32}-%{pkgsfx}
 Source42:       %{cachyos_repo}/lib32-mesa-%{evr32}-%{pkgsfx}
 Source43:       %{cachyos_repo}/lib32-opencl-mesa-%{evr32}-%{pkgsfx}
+Source50:       anv_external_noccs.c
+Source51:       VkLayer_cachyos_anv_external_noccs.json
 
 BuildRequires:  tar
 BuildRequires:  zstd
 BuildRequires:  coreutils
 BuildRequires:  sed
 BuildRequires:  grep
+BuildRequires:  gcc
+BuildRequires:  vulkan-headers
 
 Requires:       mesa-dri-drivers-cachyos%{?_isa} = %{version}-%{release}
 Requires:       mesa-libGL-cachyos%{?_isa} = %{version}-%{release}
@@ -200,6 +204,10 @@ done
 %endif
 
 %build
+gcc %{optflags} -shared -fPIC -fvisibility=hidden \
+    -Wall -Wextra -Werror \
+    -Wl,-z,relro,-z,now -Wl,--strip-all \
+    %{SOURCE50} -o libVkLayer_cachyos_anv_external_noccs.so
 
 %install
 set -e
@@ -258,6 +266,8 @@ for json in common/usr/share/vulkan/icd.d/*_icd.json; do
 done
 test "$(ls %{buildroot}%{_libdir}/libvulkan_*.so | wc -l)" = "$(ls %{buildroot}%{_datadir}/vulkan/icd.d/*.json | wc -l)"
 install -m 0644 common/usr/share/vulkan/implicit_layer.d/VkLayer_MESA_device_select.json %{buildroot}%{_datadir}/vulkan/implicit_layer.d/
+install -m 0755 libVkLayer_cachyos_anv_external_noccs.so %{buildroot}%{_libdir}/
+install -m 0644 %{SOURCE51} %{buildroot}%{_datadir}/vulkan/implicit_layer.d/
 
 install -m 0644 common/usr/share/drirc.d/*.conf %{buildroot}%{_datadir}/drirc.d/
 install -m 0644 common/usr/share/licenses/mesa/license.rst license.rst
@@ -318,8 +328,10 @@ install -m 0644 common/usr/share/licenses/mesa/license.rst license.rst
 %license license.rst
 %{_libdir}/libvulkan_*.so
 %{_libdir}/libVkLayer_MESA_device_select.so
+%{_libdir}/libVkLayer_cachyos_anv_external_noccs.so
 %{_datadir}/vulkan/icd.d/*_icd.%{icd_arch}.json
 %{_datadir}/vulkan/implicit_layer.d/VkLayer_MESA_device_select.json
+%{_datadir}/vulkan/implicit_layer.d/VkLayer_cachyos_anv_external_noccs.json
 %{_datadir}/drirc.d/00-anv-defaults.conf
 %{_datadir}/drirc.d/00-dzn-defaults.conf
 %{_datadir}/drirc.d/00-hasvk-defaults.conf
@@ -335,6 +347,9 @@ install -m 0644 common/usr/share/licenses/mesa/license.rst license.rst
 %{_datadir}/drirc.d/01-radv-performance.conf
 
 %changelog
+* Fri Dec 11 2026 Dawson Hessler <dawson@funkemunky.cc> - 26.3.2-1.1.3
+- Ship VK_LAYER_cachyos_anv_external_noccs implicit layer to work around Mesa 26.3 Intel Xe2/Xe3 ANV compressed PAT bug on external DMA-BUF buffers
+
 * Thu Dec 10 2026 Dawson Hessler <dawson@funkemunky.cc> - 26.3.2-1.1.2
 - Package all CachyOS Mesa runtime components (GL, EGL, GBM, DRI/VA, OpenCL, Vulkan)
 
